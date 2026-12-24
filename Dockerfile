@@ -25,4 +25,4 @@ COPY --from=client /client/dist client/dist
 COPY --from=warehouse /shop/data/shop.duckdb data/shop.duckdb
 USER shop
 EXPOSE 5000
-CMD ["sh", "-c", "exec gunicorn 'app.server:create_app()' --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 40"]
+CMD ["sh", "-c", "exec gunicorn 'app.server:create_app()' --bind 0.0.0.0:$PORT --workers 1 --threads 8 --timeout 40 --no-control-socket"]
