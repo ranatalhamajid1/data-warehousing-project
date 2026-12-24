@@ -1,0 +1,26 @@
+{
+  "name": "retail-analytics-client",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/sofia-sans": "^5.2.0",
+    "@fontsource-variable/sofia-sans-extra-condensed": "^5.2.0",
+    "framer-motion": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.8"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

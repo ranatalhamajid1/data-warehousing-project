@@ -1,27 +1,21 @@
+# The same models build in a local DuckDB file or in Snowflake:
+#   dbt build                      DuckDB
+#   dbt build --target snowflake   Snowflake
 retail_analytics:
-  target: dev
+  target: duckdb
   outputs:
-    dev:
-      type: snowflake
-      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: "{{ env_var('SNOWFLAKE_ROLE', 'SYSADMIN') }}"
-      database: "{{ env_var('SNOWFLAKE_DATABASE', 'RETAIL_DW') }}"
-      warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE', 'RETAIL_WH') }}"
-      schema: staging
+    duckdb:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', '../data/retail_dw.duckdb') }}"
+      schema: main
       threads: 4
-      client_session_keep_alive: false
-      query_tag: dbt_retail_analytics
-    prod:
+    snowflake:
       type: snowflake
-      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
-      user: "{{ env_var('SNOWFLAKE_USER') }}"
-      password: "{{ env_var('SNOWFLAKE_PASSWORD') }}"
-      role: "{{ env_var('SNOWFLAKE_ROLE', 'SYSADMIN') }}"
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT', '') }}"
+      user: "{{ env_var('SNOWFLAKE_USER', '') }}"
+      password: "{{ env_var('SNOWFLAKE_PASSWORD', '') }}"
+      role: "{{ env_var('SNOWFLAKE_ROLE', 'RETAIL_ETL') }}"
       database: "{{ env_var('SNOWFLAKE_DATABASE', 'RETAIL_DW') }}"
       warehouse: "{{ env_var('SNOWFLAKE_WAREHOUSE', 'RETAIL_WH') }}"
-      schema: staging
-      threads: 8
-      client_session_keep_alive: false
-      query_tag: dbt_retail_analytics_prod
+      schema: STAGING
+      threads: 4

@@ -1,11 +1,4 @@
--- macros/generate_schema_name.sql
--- Custom schema name macro to support multi-schema dbt layout in Snowflake
-
+{# Use the schema name as written ("marts"), without the profile's schema in front of it. #}
 {% macro generate_schema_name(custom_schema_name, node) -%}
-    {%- set default_schema = target.schema -%}
-    {%- if custom_schema_name is none -%}
-        {{ default_schema }}
-    {%- else -%}
-        {{ custom_schema_name | trim | upper }}
-    {%- endif -%}
+    {{ (custom_schema_name or target.schema) | trim }}
 {%- endmacro %}
