@@ -2,6 +2,8 @@
 
 A year of sales from a made-up shop, drawn as the shop's own shelves. Every pack is a product: the wider it is, the more it sold for; the taller it is, the more of that the shop kept. Pick a month and the shelves fill up or run low.
 
+**Live:** https://retail-analytics-ay8l.onrender.com (the free server sleeps when nobody visits, so the first page can take a minute)
+
 ![The front page: four shelves filled with 500 patterned packs](docs/shelves.jpg)
 
 ## What it shows

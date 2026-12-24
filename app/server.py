@@ -2,6 +2,7 @@
 
 import gzip
 import hashlib
+import ipaddress
 import json
 import logging
 import os
@@ -13,7 +14,6 @@ from pathlib import Path
 import duckdb
 from flask import Flask, abort, jsonify, request, send_from_directory
 from werkzeug.exceptions import HTTPException
-from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app import gemini
 from app.questions import QUESTIONS
@@ -54,6 +54,24 @@ class Limit:
                 return False
             calls.append(now)
             return True
+
+
+def visitor():
+    """Whose limit a request counts against.
+
+    On Render the last address in X-Forwarded-For is one of its own, and changes between
+    requests. Cloudflare sits in front of every Render service and sets CF-Connecting-IP
+    itself, so a visitor can't choose it. Anywhere else that header is ignored.
+    """
+    found = os.environ.get("RENDER") and request.headers.get("CF-Connecting-IP")
+    try:
+        address = ipaddress.ip_address(found or request.remote_addr or "")
+    except ValueError:
+        return request.remote_addr or "?"
+    if address.version == 6:
+        # One home or office usually holds a whole /64.
+        return str(address.ipv4_mapped or ipaddress.ip_network((address, 64), strict=False))
+    return str(address)
 
 
 def cents(value):
@@ -111,8 +129,6 @@ def create_app(shop=None):
     app = Flask(__name__, static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
     app.json.sort_keys = False
-    if os.environ.get("RENDER"):
-        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1)
 
     tables = describe(shop)
     schema = "\n".join(f"{name}({', '.join(c['name'] + ' ' + c['kind'] for c in columns)})" for name, columns in tables.items())
@@ -172,7 +188,7 @@ def create_app(shop=None):
         question, sql = (sent.get("question"), sent.get("sql")) if isinstance(sent, dict) else (None, None)
         if not (isinstance(question, str) and question.strip()) and not isinstance(sql, str):
             return jsonify(error="Send a question or a query."), 400
-        who = request.remote_addr or "?"
+        who = visitor()
         if limits_on and not queries.allows(who):
             return jsonify(error="That's a lot of queries. Wait a minute and try again."), 429
 

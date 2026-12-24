@@ -89,6 +89,27 @@ def test_a_visitor_can_only_ask_so_fast(busy_site):
     assert answers == [200] * 30 + [429]
 
 
+def test_each_visitor_has_their_own_limit_on_render(busy_site, monkeypatch):
+    def last_of(times, address, **more):
+        for _ in range(times):
+            status = busy_site.post("/api/ask", json={"sql": "select 1"}, headers={"CF-Connecting-IP": address, **more}).status_code
+        return status
+
+    monkeypatch.setenv("RENDER", "true")
+    assert last_of(30, "203.0.113.1") == 200
+    assert last_of(1, "203.0.113.1", **{"X-Forwarded-For": "198.51.100.7"}) == 429
+    assert last_of(1, "203.0.113.2") == 200
+    # The same home, using another of its IPv6 addresses.
+    assert last_of(30, "2001:db8:1:2::1") == 200
+    assert last_of(1, "2001:db8:1:2::ffff") == 429
+
+
+def test_a_visitor_cannot_choose_an_address_elsewhere(busy_site, monkeypatch):
+    monkeypatch.delenv("RENDER", raising=False)
+    answers = [busy_site.post("/api/ask", json={"sql": "select 1"}, headers={"CF-Connecting-IP": f"203.0.113.{n}"}).status_code for n in range(31)]
+    assert answers[-1] == 429
+
+
 def test_safety_headers_are_on_every_kind_of_answer(site):
     for answer in (site.get("/api/health"), site.get("/api/nothing"), ask(site, sql="drop")):
         assert "default-src 'none'" in answer.headers["Content-Security-Policy"]
