@@ -1,39 +1,32 @@
 # Python
 __pycache__/
 *.py[cod]
-*.pyo
-*.pyd
-.Python
+.pytest_cache/
 venv/
-env/
+.venv/
+
+# Secrets
 .env
 .env.*
 !.env.example
 
-# Data files (generated — do not commit large CSVs)
-data/*.csv
+# Built by etl/build.py
+data/
 
 # dbt
 dbt_project/target/
 dbt_project/dbt_packages/
 dbt_project/logs/
+dbt_project/.user.yml
+logs/
 
-# Flask
-flask_app/__pycache__/
-flask_app/*.pyc
+# Client
+node_modules/
+client/dist/
 
-# IDE
+# Editors and systems
 .vscode/
 .idea/
-*.swp
-*.swo
 .DS_Store
 Thumbs.db
-
-# Logs
 *.log
-
-# Dist/Build
-dist/
-build/
-*.egg-info/
