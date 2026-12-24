@@ -67,6 +67,15 @@ def test_the_warehouse_refuses_on_its_own(shop, sql):
         shop.answer(sql)
 
 
+def test_every_lock_is_on(shop):
+    now = {r["name"]: r["value"] for r in shop.rows("select name, value from duckdb_settings()")}
+    for name in ("enable_external_access", "autoinstall_known_extensions", "autoload_known_extensions", "allow_community_extensions"):
+        assert now[name] == "false", name
+    assert now["lock_configuration"] == "true"
+    assert now["temp_directory"] in ("", None)
+    assert now["threads"] == "2"
+
+
 def test_a_slow_query_is_stopped_and_the_next_one_works(shop):
     began = time.monotonic()
     with pytest.raises((TooSlow, duckdb.OutOfMemoryException)):

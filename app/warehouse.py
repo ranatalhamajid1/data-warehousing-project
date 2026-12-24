@@ -8,6 +8,8 @@ from pathlib import Path
 import duckdb
 
 SHOP = Path(__file__).resolve().parent.parent / "data" / "shop.duckdb"
+# Set one by one, in this order: once external access is off the temp directory can't be
+# changed, and once the configuration is locked nothing can.
 LIMITS = {
     "memory_limit": "160MB",
     "threads": "2",
@@ -40,7 +42,9 @@ class Warehouse:
     def __init__(self, path=SHOP):
         if not Path(path).exists():
             raise SystemExit(f"{path} isn't there yet. Run: python etl/build.py")
-        self.db = duckdb.connect(str(path), read_only=True, config=LIMITS)
+        self.db = duckdb.connect(str(path), read_only=True)
+        for name, value in LIMITS.items():
+            self.db.execute(f"set {name} = '{value}'")
 
     def rows(self, sql, values=None):
         """For the site's own queries."""
